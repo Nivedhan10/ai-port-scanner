@@ -62,8 +62,9 @@ class PortScannerApp:
     def __init__(self, root):
         self.root = root
         self.root.title("AI-Powered Port Scanner Dashboard")
-        self.root.geometry("800x600")
+        self.root.geometry("820x620")
         self.root.resizable(True, True)
+        self.root.configure(bg="#1e1e1e")
 
         # Variables
         self.scan_thread = None
@@ -73,9 +74,14 @@ class PortScannerApp:
 
         # Style
         self.style = ttk.Style()
-        self.style.configure("TButton", font=("Arial", 10))
-        self.style.configure("TLabel", font=("Arial", 10))
-        self.style.configure("TEntry", font=("Arial", 10))
+        self.style.configure("TFrame", background="#1e1e1e")
+        self.style.configure("Card.TFrame", background="#252526")
+        self.style.configure("TLabel", font=("Segoe UI", 10), background="#1e1e1e", foreground="#d4d4d4")
+        self.style.configure("Card.TLabel", font=("Segoe UI", 10), background="#252526", foreground="#d4d4d4")
+        self.style.configure("Title.TLabel", font=("Segoe UI", 16, "bold"), background="#1e1e1e", foreground="#4ec9b0")
+        self.style.configure("Section.TLabel", font=("Segoe UI", 11, "bold"), background="#252526", foreground="#d4d4d4")
+        self.style.configure("Status.TLabel", font=("Segoe UI", 10, "bold"), background="#252526", foreground="#d4d4d4")
+        self.style.configure("TEntry", font=("Segoe UI", 10), fieldbackground="#2d2d2d", foreground="#ffffff")
 
         # Create GUI elements
         self.create_widgets()
@@ -84,50 +90,130 @@ class PortScannerApp:
         self.process_queue()
 
     def create_widgets(self):
+        # Title
+        title_label = ttk.Label(self.root, text="AI-Powered Port Scanner", style="Title.TLabel")
+        title_label.pack(pady=(18, 8))
+
         # Frame for inputs
-        input_frame = ttk.Frame(self.root, padding="10")
-        input_frame.pack(fill=tk.X)
+        input_frame = ttk.Frame(self.root, padding="22", style="Card.TFrame")
+        input_frame.pack(fill=tk.X, padx=20, pady=8)
+        input_frame.columnconfigure(1, weight=1)
 
         # IP Address
-        ttk.Label(input_frame, text="Target IP Address:").grid(row=0, column=0, sticky=tk.W, pady=5)
-        self.ip_entry = ttk.Entry(input_frame, width=20)
+        ttk.Label(input_frame, text="Target IP Address:", style="Section.TLabel").grid(row=0, column=0, sticky=tk.W, pady=10)
+        self.ip_entry = tk.Entry(
+            input_frame,
+            width=28,
+            bg="#2d2d2d",
+            fg="#ffffff",
+            insertbackground="#ffffff",
+            font=("Segoe UI", 10),
+        )
         self.ip_entry.insert(0, "127.0.0.1")
-        self.ip_entry.grid(row=0, column=1, padx=5, pady=5)
+        self.ip_entry.grid(row=0, column=1, padx=10, pady=10, sticky=tk.EW)
 
         # Port Range
-        ttk.Label(input_frame, text="Port Range (e.g., 1-100 or single port like 80):").grid(row=1, column=0, sticky=tk.W, pady=5)
-        self.port_entry = ttk.Entry(input_frame, width=20)
+        ttk.Label(input_frame, text="Port Range (e.g., 1-100 or single port like 80):", style="Section.TLabel").grid(row=1, column=0, sticky=tk.W, pady=10)
+        self.port_entry = tk.Entry(
+            input_frame,
+            width=28,
+            bg="#2d2d2d",
+            fg="#ffffff",
+            insertbackground="#ffffff",
+            font=("Segoe UI", 10),
+        )
         self.port_entry.insert(0, "1-1024")
-        self.port_entry.grid(row=1, column=1, padx=5, pady=5)
+        self.port_entry.grid(row=1, column=1, padx=10, pady=10, sticky=tk.EW)
 
         # Buttons
-        button_frame = ttk.Frame(input_frame)
-        button_frame.grid(row=2, column=0, columnspan=2, pady=10)
+        button_frame = ttk.Frame(input_frame, style="Card.TFrame")
+        button_frame.grid(row=2, column=0, columnspan=2, pady=20)
 
-        self.start_button = ttk.Button(button_frame, text="Start Scan", command=self.start_scan)
-        self.start_button.pack(side=tk.LEFT, padx=5)
+        self.start_button = tk.Button(
+            button_frame,
+            text="Start Scan",
+            command=self.start_scan,
+            bg="#4CAF50",
+            fg="#ffffff",
+            activebackground="#45a045",
+            activeforeground="#ffffff",
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            padx=16,
+            pady=9,
+            bd=0,
+            cursor="hand2",
+        )
+        self.start_button.pack(side=tk.LEFT, padx=8)
+        self.start_button.bind("<Enter>", lambda event: self.start_button.config(bg="#5ec26b"))
+        self.start_button.bind("<Leave>", lambda event: self.start_button.config(bg="#4CAF50"))
 
-        self.stop_button = ttk.Button(button_frame, text="Stop Scan", command=self.stop_scan_func, state=tk.DISABLED)
-        self.stop_button.pack(side=tk.LEFT, padx=5)
+        self.stop_button = tk.Button(
+            button_frame,
+            text="Stop Scan",
+            command=self.stop_scan_func,
+            state=tk.DISABLED,
+            bg="#f44336",
+            fg="#ffffff",
+            activebackground="#d7372f",
+            activeforeground="#ffffff",
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            padx=16,
+            pady=9,
+            bd=0,
+            cursor="hand2",
+        )
+        self.stop_button.pack(side=tk.LEFT, padx=8)
+        self.stop_button.bind("<Enter>", lambda event: self.stop_button.config(bg="#f6685f"))
+        self.stop_button.bind("<Leave>", lambda event: self.stop_button.config(bg="#f44336"))
 
-        self.save_button = ttk.Button(button_frame, text="Save Report", command=self.save_report, state=tk.DISABLED)
-        self.save_button.pack(side=tk.LEFT, padx=5)
+        self.save_button = tk.Button(
+            button_frame,
+            text="Save Report",
+            command=self.save_report,
+            state=tk.DISABLED,
+            bg="#2196F3",
+            fg="#ffffff",
+            activebackground="#1976D2",
+            activeforeground="#ffffff",
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            padx=16,
+            pady=9,
+            bd=0,
+            cursor="hand2",
+        )
+        self.save_button.pack(side=tk.LEFT, padx=8)
+        self.save_button.bind("<Enter>", lambda event: self.save_button.config(bg="#42a0f5"))
+        self.save_button.bind("<Leave>", lambda event: self.save_button.config(bg="#2196F3"))
 
         # Status Label
-        self.status_label = ttk.Label(input_frame, text="Ready", foreground="blue")
-        self.status_label.grid(row=3, column=0, columnspan=2, pady=5)
+        self.status_label = ttk.Label(input_frame, text="Ready", style="Status.TLabel")
+        self.status_label.grid(row=3, column=0, columnspan=2, pady=10)
 
         # Results Frame
-        results_frame = ttk.Frame(self.root, padding="10")
-        results_frame.pack(fill=tk.BOTH, expand=True)
+        results_frame = ttk.Frame(self.root, padding="20", style="Card.TFrame")
+        results_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=(0,18))
 
-        ttk.Label(results_frame, text="Scan Results:").pack(anchor=tk.W)
+        ttk.Label(results_frame, text="Scan Results:", style="Section.TLabel").pack(anchor=tk.W, pady=(0,12))
 
         # Scrollable Text Area
-        text_frame = ttk.Frame(results_frame)
+        text_frame = ttk.Frame(results_frame, style="Card.TFrame")
         text_frame.pack(fill=tk.BOTH, expand=True)
 
-        self.results_text = tk.Text(text_frame, wrap=tk.WORD, font=("Courier", 10))
+        self.results_text = tk.Text(
+            text_frame,
+            wrap=tk.WORD,
+            font=("Courier New", 10),
+            bg="#1e1e1e",
+            fg="#d4d4d4",
+            insertbackground="#ffffff",
+            relief="flat",
+            bd=0,
+            padx=12,
+            pady=10,
+        )
         scrollbar = ttk.Scrollbar(text_frame, orient=tk.VERTICAL, command=self.results_text.yview)
         self.results_text.configure(yscrollcommand=scrollbar.set)
 
@@ -135,10 +221,10 @@ class PortScannerApp:
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
         # Configure tags for colors
-        self.results_text.tag_configure("low", foreground="green")
-        self.results_text.tag_configure("medium", foreground="orange")
-        self.results_text.tag_configure("high", foreground="red")
-        self.results_text.tag_configure("note", foreground="blue")
+        self.results_text.tag_configure("low", foreground="#4CAF50")
+        self.results_text.tag_configure("medium", foreground="#ff9800")
+        self.results_text.tag_configure("high", foreground="#f44336")
+        self.results_text.tag_configure("note", foreground="#d4d4d4")
 
     def start_scan(self):
         ip = self.ip_entry.get().strip()
@@ -155,7 +241,7 @@ class PortScannerApp:
             return
 
         self.clear_results()
-        self.status_label.config(text=f"Scanning ports {start_port}-{end_port}...", foreground="orange")
+        self.status_label.config(text=f"Scanning ports {start_port}-{end_port}...", foreground="#ffff00")
         self.start_button.config(state=tk.DISABLED)
         self.stop_button.config(state=tk.NORMAL)
         self.save_button.config(state=tk.DISABLED)
@@ -199,7 +285,7 @@ class PortScannerApp:
 
     def stop_scan_func(self):
         self.stop_scan = True
-        self.status_label.config(text="Stopping...", foreground="red")
+        self.status_label.config(text="Stopping...", foreground="#ff0000")
 
     def scan_ports(self, ip, start_port, end_port):
         open_ports = []
@@ -241,7 +327,7 @@ class PortScannerApp:
         self.root.after(100, self.process_queue)
 
     def update_progress(self, port):
-        self.status_label.config(text=f"Scanning port {port}...", foreground="orange")
+        self.status_label.config(text=f"Scanning port {port}...", foreground="#ffff00")
 
     def clear_results(self):
         self.results_text.delete(1.0, tk.END)
@@ -296,15 +382,15 @@ class PortScannerApp:
 
     def scan_completed(self, open_ports, was_stopped):
         if was_stopped:
-            self.status_label.config(text="Scan stopped by user.", foreground="red")
+            self.status_label.config(text="Scan stopped by user.", foreground="#ff0000")
             self.results_text.insert(tk.END, "Scan was interrupted by the user.\n", "note")
         elif not open_ports:
-            self.status_label.config(text="Scan completed. No open ports found.", foreground="green")
+            self.status_label.config(text="Scan completed. No open ports found.", foreground="#00ff00")
             self.results_text.insert(tk.END, "No open ports found. System appears secure.\n", "note")
         else:
             self.status_label.config(
                 text=f"Scan completed. {len(open_ports)} open port(s) found.",
-                foreground="green",
+                foreground="#00ff00",
             )
 
         self.start_button.config(state=tk.NORMAL)
